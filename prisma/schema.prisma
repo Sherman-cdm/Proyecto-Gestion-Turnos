@@ -1,0 +1,199 @@
+// =============================================================================
+// Proyecto-Gestion-Turnos — Esquema Relacional Multi-Tenant (PostgreSQL)
+// =============================================================================
+// Responsabilidad:
+//   Modelar las entidades troncales del SaaS garantizando aislamiento estricto
+//   por `organizationId`, persistencia de timestamps en UTC y prevención de
+//   doble reserva a nivel de motor de base de datos.
+//
+// Tickets relacionados: PGT-1, PGT-4, PGT-5, PGT-6, PGT-7, PGT-8
+//
+// NOTA CRÍTICA ANTI-DOBLE RESERVA (PGT-7):
+//   En la primera migración SQL sobre PostgreSQL se debe crear un índice único
+//   parcial para bloquear reservas simultáneas sobre slots activos sin impedir
+//   re-reservar turnos EXPIRED o CANCELED:
+//
+//   CREATE UNIQUE INDEX booking_active_slot_unique_idx
+//     ON "Booking" ("courtId", "startTimeUtc")
+//     WHERE "status" IN ('PENDING_PAYMENT', 'DEPOSIT_PAID', 'CONFIRMED');
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum SportType {
+  PADEL
+  FUTBOL
+  TENIS
+  BASQUET
+  OTRO
+}
+
+enum PlanTier {
+  SINGLE_SPORT
+  MULTI_SPORT
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  DEPOSIT_PAID
+  CONFIRMED
+  CANCELED
+  EXPIRED
+  NO_SHOW
+}
+
+enum PaymentProvider {
+  MERCADOPAGO
+  STRIPE
+}
+
+/// Tenant principal: cada complejo deportivo contratante del SaaS.
+model Organization {
+  id            String        @id @default(cuid())
+  name          String
+  slug          String        @unique // Usado en la URL pública: /reservar/[slug]
+  timezone      String        @default("America/Argentina/Buenos_Aires")
+  enabledSports SportType[]
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now()) // Siempre UTC
+  updatedAt     DateTime      @updatedAt
+
+  courts        Court[]
+  sportRules    SportRule[]
+  bookings      Booking[]
+  subscription  Subscription?
+
+  @@index([slug])
+}
+
+/// Cancha física o lógica perteneciente a una Organization.
+/// Soporta canchas padre/hijo combinables (ej. Fútbol 8 compuesto por 2x Fútbol 5).
+model Court {
+  id               String       @id @default(cuid())
+  organizationId   String
+  name             String
+  sportType        SportType
+  surface          String?      // Ej.: "Blindex / Césped Sintético", "Cemento", "Sintético FIFA"
+  isIndoor         Boolean      @default(false)
+  hasLighting      Boolean      @default(true)
+  hourlyRateCents  Int          // Monto en centavos para evitar errores de punto flotante
+  nightRateCents   Int?         // Tarifa nocturna opcional (PGT-6)
+  nightStartHour   Int?         // Hora local (0-23) en que aplica tarifa nocturna
+  isActive         Boolean      @default(true)
+
+  // Relación recursiva para canchas combinables (PGT-5: futbol.rules.ts)
+  parentCourtId    String?
+  parentCourt      Court?       @relation("CombinableCourts", fields: [parentCourtId], references: [id])
+  childCourts      Court[]      @relation("CombinableCourts")
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  bookings         Booking[]
+
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, sportType])
+  @@index([parentCourtId])
+}
+
+/// Configuración de reglas deportivas por complejo y disciplina (Strategy Pattern).
+model SportRule {
+  id                     String       @id @default(cuid())
+  organizationId         String
+  sportType              SportType
+  slotDurationsMin       Int[]        // Ej.: Pádel [60, 90], Fútbol [60]
+  lightingSurchargeCents Int          @default(0)
+  requiresDeposit        Boolean      @default(true)
+  depositPercentage      Int          @default(30) // 0..100
+  allowEquipmentRental   Boolean      @default(false)
+  rulesConfig            Json?        // Parámetros extensibles específicos del deporte
+
+  organization           Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+
+  @@unique([organizationId, sportType])
+  @@index([organizationId])
+}
+
+/// Reserva de un turno en una cancha específica.
+/// Ciclo anti-doble reserva (PGT-7 / PGT-8):
+///   1) Se crea en PENDING_PAYMENT con expiresAt = now() + 10 minutos (UTC).
+///   2) Webhook de pago confirmado cambia a DEPOSIT_PAID / CONFIRMED.
+///   3) Cron job /api/cron/release-expired marca como EXPIRED si expiresAt < now().
+model Booking {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  courtId            String
+  startTimeUtc       DateTime      // Inicio del turno en UTC
+  endTimeUtc         DateTime      // Fin del turno en UTC
+  status             BookingStatus @default(PENDING_PAYMENT)
+  expiresAt          DateTime?     // Ventana de bloqueo temporal (+10 min) en UTC
+  totalAmountCents   Int           // Recalculado siempre en el servidor
+  depositAmountCents Int           @default(0)
+  customerName       String
+  customerEmail      String
+  customerPhone      String?
+  notes              String?
+  metadata           Json?         // Extras: alquiler de paletas, iluminación, etc.
+
+  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  court              Court         @relation(fields: [courtId], references: [id], onDelete: Restrict)
+
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([organizationId, startTimeUtc])
+  @@index([courtId, startTimeUtc, status])
+  @@index([status, expiresAt])
+}
+
+/// Suscripción comercial del complejo al SaaS (PGT-4).
+model Subscription {
+  id                     String             @id @default(cuid())
+  organizationId         String             @unique
+  planTier               PlanTier
+  includedSports         SportType[]
+  status                 SubscriptionStatus @default(TRIALING)
+  provider               PaymentProvider
+  externalCustomerId     String?
+  externalSubscriptionId String?            @unique
+  currentPeriodStartUtc  DateTime?
+  currentPeriodEndUtc    DateTime?
+
+  organization           Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  @@index([status])
+}
+
+/// Registro de eventos de webhooks procesados para garantizar idempotencia (PGT-4 / PGT-9).
+model ProcessedWebhookEvent {
+  id              String          @id @default(cuid())
+  provider        PaymentProvider
+  externalEventId String
+  eventType       String
+  processedAtUtc  DateTime        @default(now())
+
+  @@unique([provider, externalEventId])
+}
