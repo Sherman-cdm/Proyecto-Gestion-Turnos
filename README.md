@@ -3,7 +3,7 @@
 **SaaS multi-tenant de gestión de turnos deportivos** (Pádel, Fútbol y futuras disciplinas) con Landing Page comercial orientada a conversión por disciplina, onboarding automático de complejos deportivos y motor transaccional anti-doble reserva.
 
 [![Jira Scrum Board](https://img.shields.io/badge/Jira%20Board-PGT%20Proyecto%20Gesti%C3%B3n%20de%20Turnos-0052CC?style=for-the-badge&logo=jira&logoColor=white)](https://mauri0027.atlassian.net/jira/software/projects/PGT/boards/2)
-[![Jira Backlog](https://img.shields.io/badge/Jira%20Backlog-PGT--1%20a%20PGT--12-2684FF?style=for-the-badge&logo=jira&logoColor=white)](https://mauri0027.atlassian.net/jira/software/c/projects/PGT/boards/2/backlog?epics=visible)
+[![Jira Backlog](https://img.shields.io/badge/Jira%20Backlog-PGT--1%20a%20PGT--48-2684FF?style=for-the-badge&logo=jira&logoColor=white)](https://mauri0027.atlassian.net/jira/software/c/projects/PGT/boards/2/backlog?epics=visible)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-AGENTS.md-111827?style=for-the-badge)](./AGENTS.md)
 [![AI Observability](https://img.shields.io/badge/Audit%20Log-AI__OBSERVABILITY__LOG.md-059669?style=for-the-badge)](./AI_OBSERVABILITY_LOG.md)
 
@@ -12,7 +12,7 @@
 ## Gestión en Jira (`PGT`) y Leyenda de Dificultad
 
 - **Tablero Scrum (Sprints Activos):** https://mauri0027.atlassian.net/jira/software/projects/PGT/boards/2
-- **Backlog Numerado (`PGT-1` a `PGT-12`):** https://mauri0027.atlassian.net/jira/software/c/projects/PGT/boards/2/backlog?epics=visible
+- **Backlog Numerado (`PGT-1` a `PGT-48` — 48 tarjetas):** https://mauri0027.atlassian.net/jira/software/c/projects/PGT/boards/2/backlog?epics=visible
 
 ### Leyenda de Etiquetas de Dificultad (con Color en Jira)
 
@@ -22,23 +22,58 @@
 | 🟡 **AMARILLO** | `nivel-intermedio` | Medium | Lógica de negocio por deporte (`Strategy Pattern`), validaciones, multi-tenancy y dashboards. |
 | 🔴 **ROJO** | `nivel-dificil` | Highest | Control de concurrencia anti-doble reserva, webhooks idempotentes de pagos y cron jobs de liberación. |
 
-### Resumen del Backlog Numerado
+### Resumen del Backlog Numerado (48 Tarjetas Granulares)
 
-| Ticket | Tipo | Título | Etiqueta |
-| :--- | :--- | :--- | :--- |
-| **PGT-1** | Épica | Arquitectura Base, Multi-tenancy y Modelado de Datos | 🟡 `nivel-intermedio` |
-| **PGT-2** | Tarea | Setup de Entorno, Linter, Variables y CI Básico | 🟢 `nivel-facil` |
-| **PGT-3** | Épica | Landing Page Comercial y Venta de Planes por Deporte | 🟢 `nivel-facil` |
-| **PGT-4** | Historia | Checkout de Suscripciones SaaS y Onboarding Automático | 🔴 `nivel-dificil` |
-| **PGT-5** | Épica | Motor de Reglas por Deporte (Strategy Pattern) | 🟡 `nivel-intermedio` |
-| **PGT-6** | Historia | Panel Administrativo de Canchas y Tarifas Horarias | 🟡 `nivel-intermedio` |
-| **PGT-7** | Épica | Motor de Reservas y Bloqueo Anti-Doble Reserva | 🔴 `nivel-dificil` |
-| **PGT-8** | Tarea | Cron Job de Liberación de Turnos Impagos | 🔴 `nivel-dificil` |
-| **PGT-9** | Historia | Vista Pública de Reserva para Jugadores y Cobro de Seña | 🟡 `nivel-intermedio` |
-| **PGT-10** | Historia | Agenda Diaria Interactiva para el Administrador | 🟡 `nivel-intermedio` |
-| **PGT-11** | Tarea | Notificaciones Automáticas (Email y WhatsApp) | 🟢 `nivel-facil` |
-| **PGT-12** | Tarea | Pruebas de Concurrencia, Auditoría de Seguridad y Deploy | 🔴 `nivel-dificil` |
-
+| Ticket | Tipo | Título | Etiqueta | Épica |
+| :--- | :--- | :--- | :--- | :---: |
+| **PGT-1** | Épica | Arquitectura Base, Multi-tenancy y Modelado de Datos | 🟡 `nivel-intermedio` | — |
+| **PGT-2** | Tarea | Setup de Entorno, Linter, Variables y CI Básico | 🟢 `nivel-facil` | PGT-1 |
+| **PGT-3** | Épica | Landing Page Comercial y Venta de Planes por Deporte | 🟢 `nivel-facil` | — |
+| **PGT-4** | Historia | Checkout de Suscripciones SaaS y Onboarding Automático | 🔴 `nivel-dificil` | PGT-3 |
+| **PGT-5** | Épica | Motor de Reglas por Deporte (Strategy Pattern) | 🟡 `nivel-intermedio` | — |
+| **PGT-6** | Historia | Panel Administrativo de Canchas y Tarifas Horarias | 🟡 `nivel-intermedio` | PGT-5 |
+| **PGT-7** | Épica | Motor de Reservas y Bloqueo Anti-Doble Reserva | 🔴 `nivel-dificil` | — |
+| **PGT-8** | Tarea | Cron Job de Liberación de Turnos Impagos | 🔴 `nivel-dificil` | PGT-7 |
+| **PGT-9** | Historia | Vista Pública de Reserva para Jugadores y Cobro de Seña | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-10** | Historia | Agenda Diaria Interactiva para el Administrador | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-11** | Tarea | Notificaciones Automáticas (Email y WhatsApp) | 🟢 `nivel-facil` | PGT-7 |
+| **PGT-12** | Tarea | Pruebas de Concurrencia, Auditoría de Seguridad y Deploy | 🔴 `nivel-dificil` | PGT-7 |
+| **PGT-13** | Tarea | Instalar dependencias base, Tailwind CSS v4, shadcn/ui, ESLint y Prettier | 🟢 `nivel-facil` | PGT-1 |
+| **PGT-14** | Tarea | Configurar pipeline CI en GitHub Actions (Lint, Typecheck, Prisma y Build) | 🟢 `nivel-facil` | PGT-1 |
+| **PGT-15** | Tarea | Configurar PostgreSQL (Supabase/Neon), migración inicial Prisma y Seed multi-tenant | 🟡 `nivel-intermedio` | PGT-1 |
+| **PGT-16** | Tarea | Aplicar índice UNIQUE parcial anti-doble reserva y guardias multi-tenant en src/lib/db.ts | 🔴 `nivel-dificil` | PGT-1 |
+| **PGT-17** | Historia | Implementar autenticación de administradores (Login, Registro y Recuperación de Clave) | 🟡 `nivel-intermedio` | PGT-1 |
+| **PGT-18** | Historia | Implementar middleware de aislamiento multi-tenant y resolución de TenantContext | 🟡 `nivel-intermedio` | PGT-1 |
+| **PGT-19** | Tarea | Completar utilidades UTC/Zona Horaria y esquemas Zod compartidos con tests unitarios | 🟢 `nivel-facil` | PGT-1 |
+| **PGT-20** | Tarea | Construir Layout Base del Dashboard Privado (Sidebar, Header y Enlace Público del Club) | 🟢 `nivel-facil` | PGT-1 |
+| **PGT-21** | Historia | Maquetar Layout Comercial, Navbar, Hero Principal y Propuesta de Valor en (marketing) | 🟢 `nivel-facil` | PGT-3 |
+| **PGT-22** | Historia | Desarrollar PricingCards y Tabla Comparativa FeatureComparison por Deporte | 🟢 `nivel-facil` | PGT-3 |
+| **PGT-23** | Historia | Construir Landing Comercial Específica para Complejos de Pádel (/deportes/padel) | 🟢 `nivel-facil` | PGT-3 |
+| **PGT-24** | Historia | Construir Landing Comercial Específica para Complejos de Fútbol (/deportes/futbol) | 🟢 `nivel-facil` | PGT-3 |
+| **PGT-25** | Historia | Implementar Flujo de Checkout SaaS (/checkout) con Validación de Slug y Recálculo en Servidor | 🟡 `nivel-intermedio` | PGT-3 |
+| **PGT-26** | Historia | Integrar Adaptadores de Pagos (Mercado Pago y Stripe) con Validación Criptográfica de Firmas | 🔴 `nivel-dificil` | PGT-3 |
+| **PGT-27** | Historia | Implementar Webhook Idempotente /api/webhooks/billing y Onboarding Automático de Tenant | 🔴 `nivel-dificil` | PGT-3 |
+| **PGT-28** | Tarea | Completar PadelStrategy (60/90 min, Luz Nocturna, Paletas, Blindex) con Tests Unitarios | 🟡 `nivel-intermedio` | PGT-5 |
+| **PGT-29** | Tarea | Completar FutbolStrategy (Canchas Combinables Padre/Hijo F8↔2xF5 y Seña Obligatoria) con Tests | 🔴 `nivel-dificil` | PGT-5 |
+| **PGT-30** | Historia | Implementar Servicio y Endpoints CRUD de Canchas Aislados por organizationId | 🟡 `nivel-intermedio` | PGT-5 |
+| **PGT-31** | Historia | Construir Interfaz CRUD de Canchas y Superficies en (dashboard)/canchas | 🟡 `nivel-intermedio` | PGT-5 |
+| **PGT-32** | Historia | Implementar Configuración de Franjas Horarias, Tarifas Diurnas/Nocturnas y Suplemento de Luz | 🟡 `nivel-intermedio` | PGT-5 |
+| **PGT-33** | Historia | Desarrollar Configurador Visual de Canchas Combinables (Padre/Hijo F8 ↔ 2x F5) | 🟡 `nivel-intermedio` | PGT-5 |
+| **PGT-34** | Historia | Crear Pantalla de Configuración del Complejo (Zona Horaria, Branding y Política de Señas) | 🟢 `nivel-facil` | PGT-5 |
+| **PGT-35** | Historia | Implementar Algoritmo de Cálculo de Slots Disponibles con Bloqueos Combinables | 🔴 `nivel-dificil` | PGT-7 |
+| **PGT-36** | Historia | Implementar Creación Transaccional de Reserva PENDING_PAYMENT (+10 min) y Manejo de Colisiones 409 | 🔴 `nivel-dificil` | PGT-7 |
+| **PGT-37** | Tarea | Implementar Endpoint /api/cron/release-expired Protegido y Programación cada 1 Minuto | 🔴 `nivel-dificil` | PGT-7 |
+| **PGT-38** | Historia | Implementar Resolución Pública del Club en /reservar/[slug] (Branding, Deportes y 404) | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-39** | Historia | Desarrollar Componentes SelectorCancha y GrillaHoraria Mobile-First | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-40** | Historia | Desarrollar ResumenTurno, Extras por Deporte, Temporizador 10 min y Checkout de Seña | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-41** | Historia | Confirmar Reserva de Jugador vía Webhook de Seña y Construir Página de Comprobante | 🔴 `nivel-dificil` | PGT-7 |
+| **PGT-42** | Historia | Construir Grilla Visual Interactiva de Agenda Diaria en (dashboard)/agenda | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-43** | Historia | Implementar Reservas Manuales (Teléfono/WhatsApp) y Gestión de Estados desde Agenda | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-44** | Historia | Implementar Panel de Finanzas, Caja Diaria, Señas y Exportación CSV en (dashboard)/finanzas | 🟡 `nivel-intermedio` | PGT-7 |
+| **PGT-45** | Tarea | Integrar Resend con Plantillas de Email (Confirmación de Turno, Cancelación y Bienvenida SaaS) | 🟢 `nivel-facil` | PGT-7 |
+| **PGT-46** | Tarea | Integrar Plantillas de WhatsApp Cloud API y Cron de Recordatorio Pre-Partido | 🟢 `nivel-facil` | PGT-7 |
+| **PGT-47** | Tarea | Ejecutar Pruebas de Estrés de Concurrencia y Auditoría de Seguridad Multi-Tenant | 🔴 `nivel-dificil` | PGT-7 |
+| **PGT-48** | Tarea | Desplegar en Vercel, Configurar Variables, Webhooks Reales, Cron y Checklist Go-Live | 🔴 `nivel-dificil` | PGT-7 |
 ---
 
 ## Stack Tecnológico
