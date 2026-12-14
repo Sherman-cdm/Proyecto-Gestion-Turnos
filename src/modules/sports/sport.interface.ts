@@ -79,8 +79,5 @@ export interface SportStrategy {
    * Determina todas las canchas que deben bloquearse atómicamente al reservar `court`
    * (incluyendo relaciones padre/hijo en deportes con canchas combinables).
    */
-  getAffectedCourtIds(
-    court: CourtDescriptor,
-    organizationCourts: CourtDescriptor[],
-  ): CourtId[];
+  getAffectedCourtIds(court: CourtDescriptor, organizationCourts: CourtDescriptor[]): CourtId[];
 }

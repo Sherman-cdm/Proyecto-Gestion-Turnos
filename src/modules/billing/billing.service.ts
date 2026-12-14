@@ -43,12 +43,7 @@ export interface WebhookProcessingResult {
  * Su implementación completa se abordará en PGT-4 y PGT-9.
  */
 export interface BillingServiceContract {
-  resolvePlanDefinition(
-    planTier: PlanTier,
-    selectedSports: SportType[],
-  ): SaasPlanDefinition;
+  resolvePlanDefinition(planTier: PlanTier, selectedSports: SportType[]): SaasPlanDefinition;
 
-  handleSubscriptionWebhook(
-    input: OnboardingProvisionInput,
-  ): Promise<WebhookProcessingResult>;
+  handleSubscriptionWebhook(input: OnboardingProvisionInput): Promise<WebhookProcessingResult>;
 }

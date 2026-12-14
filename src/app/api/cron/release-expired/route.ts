@@ -18,8 +18,7 @@ export async function POST() {
   return NextResponse.json(
     {
       status: "not_implemented",
-      message:
-        "Cron de liberación de turnos expirados pendiente de implementación en PGT-8.",
+      message: "Cron de liberación de turnos expirados pendiente de implementación en PGT-8.",
     },
     { status: 501 },
   );
