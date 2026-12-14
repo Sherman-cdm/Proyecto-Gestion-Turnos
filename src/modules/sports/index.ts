@@ -19,9 +19,7 @@ const strategies: Partial<Record<SportType, SportStrategy>> = {
 export function getSportStrategy(sportType: SportType): SportStrategy {
   const strategy = strategies[sportType];
   if (!strategy) {
-    throw new Error(
-      `No existe una SportStrategy registrada para la disciplina: ${sportType}`,
-    );
+    throw new Error(`No existe una SportStrategy registrada para la disciplina: ${sportType}`);
   }
   return strategy;
 }

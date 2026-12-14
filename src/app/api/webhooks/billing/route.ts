@@ -17,8 +17,7 @@ export async function POST() {
   return NextResponse.json(
     {
       status: "not_implemented",
-      message:
-        "Webhook de pagos pendiente de implementación en PGT-4 / PGT-9.",
+      message: "Webhook de pagos pendiente de implementación en PGT-4 / PGT-9.",
     },
     { status: 501 },
   );

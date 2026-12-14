@@ -15,9 +15,7 @@ interface PublicBookingPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default async function PublicBookingPage({
-  params,
-}: PublicBookingPageProps) {
+export default async function PublicBookingPage({ params }: PublicBookingPageProps) {
   const { slug } = await params;
 
   return (

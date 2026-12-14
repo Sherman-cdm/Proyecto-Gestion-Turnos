@@ -27,9 +27,7 @@ export class PadelStrategy implements SportStrategy {
   readonly sportType = "PADEL" as const;
 
   getAllowedSlotDurations(rule: SportRuleConfig): number[] {
-    return rule.slotDurationsMin.length > 0
-      ? rule.slotDurationsMin
-      : DEFAULT_PADEL_DURATIONS;
+    return rule.slotDurationsMin.length > 0 ? rule.slotDurationsMin : DEFAULT_PADEL_DURATIONS;
   }
 
   validateBooking(context: PricingContext): SportValidationResult {
@@ -53,13 +51,9 @@ export class PadelStrategy implements SportStrategy {
 
   calculatePricing(context: PricingContext): CalculatedPricing {
     const hoursFactor = context.durationMinutes / 60;
-    const localHour = getLocalHourInTimezone(
-      context.startTimeUtc,
-      context.clubTimezone,
-    );
+    const localHour = getLocalHourInTimezone(context.startTimeUtc, context.clubTimezone);
     const isNightSlot =
-      context.court.nightStartHour !== null &&
-      localHour >= context.court.nightStartHour;
+      context.court.nightStartHour !== null && localHour >= context.court.nightStartHour;
 
     const hourlyRate =
       isNightSlot && context.court.nightRateCents !== null
@@ -82,8 +76,7 @@ export class PadelStrategy implements SportStrategy {
         ? equipmentUnitPrice * Math.max(1, context.equipmentUnits ?? 1)
         : 0;
 
-    const totalAmountCents =
-      baseAmountCents + lightingSurchargeCents + equipmentRentalCents;
+    const totalAmountCents = baseAmountCents + lightingSurchargeCents + equipmentRentalCents;
 
     const depositAmountCents = context.rule.requiresDeposit
       ? Math.round((totalAmountCents * context.rule.depositPercentage) / 100)

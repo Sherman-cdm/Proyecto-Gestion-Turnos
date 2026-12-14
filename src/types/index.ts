@@ -19,12 +19,7 @@ export type MoneyCents = number;
 export type SportType = "PADEL" | "FUTBOL" | "TENIS" | "BASQUET" | "OTRO";
 
 export type BookingStatus =
-  | "PENDING_PAYMENT"
-  | "DEPOSIT_PAID"
-  | "CONFIRMED"
-  | "CANCELED"
-  | "EXPIRED"
-  | "NO_SHOW";
+  "PENDING_PAYMENT" | "DEPOSIT_PAID" | "CONFIRMED" | "CANCELED" | "EXPIRED" | "NO_SHOW";
 
 export type PlanTier = "SINGLE_SPORT" | "MULTI_SPORT" | "ENTERPRISE";
 

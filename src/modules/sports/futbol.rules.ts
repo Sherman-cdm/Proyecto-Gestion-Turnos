@@ -28,9 +28,7 @@ export class FutbolStrategy implements SportStrategy {
   readonly sportType = "FUTBOL" as const;
 
   getAllowedSlotDurations(rule: SportRuleConfig): number[] {
-    return rule.slotDurationsMin.length > 0
-      ? rule.slotDurationsMin
-      : DEFAULT_FUTBOL_DURATIONS;
+    return rule.slotDurationsMin.length > 0 ? rule.slotDurationsMin : DEFAULT_FUTBOL_DURATIONS;
   }
 
   validateBooking(context: PricingContext): SportValidationResult {
@@ -48,13 +46,9 @@ export class FutbolStrategy implements SportStrategy {
 
   calculatePricing(context: PricingContext): CalculatedPricing {
     const hoursFactor = context.durationMinutes / 60;
-    const localHour = getLocalHourInTimezone(
-      context.startTimeUtc,
-      context.clubTimezone,
-    );
+    const localHour = getLocalHourInTimezone(context.startTimeUtc, context.clubTimezone);
     const isNightSlot =
-      context.court.nightStartHour !== null &&
-      localHour >= context.court.nightStartHour;
+      context.court.nightStartHour !== null && localHour >= context.court.nightStartHour;
 
     const hourlyRate =
       isNightSlot && context.court.nightRateCents !== null
@@ -75,9 +69,7 @@ export class FutbolStrategy implements SportStrategy {
       context.rule.requiresDeposit ? MIN_REQUIRED_DEPOSIT_PERCENTAGE : 0,
     );
 
-    const depositAmountCents = Math.round(
-      (totalAmountCents * effectiveDepositPct) / 100,
-    );
+    const depositAmountCents = Math.round((totalAmountCents * effectiveDepositPct) / 100);
 
     return {
       baseAmountCents,
@@ -88,10 +80,7 @@ export class FutbolStrategy implements SportStrategy {
     };
   }
 
-  getAffectedCourtIds(
-    court: CourtDescriptor,
-    organizationCourts: CourtDescriptor[],
-  ): CourtId[] {
+  getAffectedCourtIds(court: CourtDescriptor, organizationCourts: CourtDescriptor[]): CourtId[] {
     const affected = new Set<CourtId>([court.id]);
 
     // Si es cancha PADRE (ej. Fútbol 8), bloquea todas sus canchas HIJAS (ej. 2x Fútbol 5).

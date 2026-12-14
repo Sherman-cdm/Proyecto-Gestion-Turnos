@@ -23,9 +23,7 @@ export interface ScopedTenantQuery {
  * Valida en tiempo de ejecución que toda operación de base de datos cuente con un
  * `organizationId` explícito antes de ejecutar consultas multi-tenant.
  */
-export function assertOrganizationId(
-  organizationId: string | null | undefined,
-): OrganizationId {
+export function assertOrganizationId(organizationId: string | null | undefined): OrganizationId {
   if (!organizationId || organizationId.trim().length === 0) {
     throw new Error(
       "[MULTI-TENANT GUARD] Toda consulta a base de datos requiere un organizationId válido.",
