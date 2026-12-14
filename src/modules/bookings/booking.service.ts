@@ -18,13 +18,7 @@
 
 import { assertOrganizationId } from "@/lib/db";
 import { computeHoldExpirationUtc } from "@/lib/timezone";
-import type {
-  BookingId,
-  CourtId,
-  OrganizationId,
-  TimeSlot,
-  UtcIsoString,
-} from "@/types";
+import type { BookingId, CourtId, OrganizationId, TimeSlot, UtcIsoString } from "@/types";
 
 export const BOOKING_HOLD_MINUTES = 10;
 
@@ -63,9 +57,7 @@ export interface BookingServiceContract {
     dateUtc: UtcIsoString;
   }): Promise<TimeSlot[]>;
 
-  createPendingBooking(
-    input: CreatePendingBookingInput,
-  ): Promise<PendingBookingResult>;
+  createPendingBooking(input: CreatePendingBookingInput): Promise<PendingBookingResult>;
 
   releaseExpiredBookings(nowUtc?: Date): Promise<ReleaseExpiredResult>;
 }

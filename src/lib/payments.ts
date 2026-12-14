@@ -35,8 +35,6 @@ export interface CheckoutSessionResponse {
 
 export interface PaymentGatewayAdapter {
   readonly provider: SupportedPaymentProvider;
-  createCheckoutSession(
-    request: CheckoutSessionRequest,
-  ): Promise<CheckoutSessionResponse>;
+  createCheckoutSession(request: CheckoutSessionRequest): Promise<CheckoutSessionResponse>;
   verifyWebhookSignature(rawBody: string, signatureHeader: string): boolean;
 }
