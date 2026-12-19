@@ -1,15 +1,10 @@
 /**
  * Vista Pública de Reserva para Jugadores (`src/app/reservar/[slug]/page.tsx`).
- *
- * Responsabilidad (PGT-9):
- *   Ofrecer una experiencia mobile-first para que jugadores seleccionen deporte,
- *   cancha y horario en un club identificado por `slug`, y abonen la seña online.
- *
- * Regla arquitectónica:
- *   Componer `SelectorCancha`, `GrillaHoraria` y `ResumenTurno` desde
- *   `src/components/booking/`. Consultar disponibilidad únicamente a través de
- *   `src/modules/bookings/`.
+ * Tickets: PGT-9, PGT-38, PGT-39, PGT-40, PGT-49
  */
+
+import { PublicBookingFlow } from "@/components/booking";
+import { formatClubTitleFromSlug } from "@/modules/demo/mvp-demo.service";
 
 interface PublicBookingPageProps {
   params: Promise<{ slug: string }>;
@@ -17,11 +12,7 @@ interface PublicBookingPageProps {
 
 export default async function PublicBookingPage({ params }: PublicBookingPageProps) {
   const { slug } = await params;
+  const clubName = formatClubTitleFromSlug(slug);
 
-  return (
-    <main>
-      <h1>Reservar Turno — {slug}</h1>
-      <p>Scaffolding inicial (PGT-9). Pendiente de implementación.</p>
-    </main>
-  );
+  return <PublicBookingFlow clubSlug={slug} clubName={clubName} />;
 }

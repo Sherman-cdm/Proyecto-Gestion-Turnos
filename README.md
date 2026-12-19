@@ -16,7 +16,11 @@
 - **Páginas organizadas:** [01 · Design System & Components](https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG?node-id=0-1) · [02 · Web Desktop (1440px)](https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG?node-id=2-2) · [03 · Mobile App / Celular (390px)](https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG?node-id=2-3)
 - **Galería completa y fichas en el repo:** [`docs/design/README.md`](./docs/design/README.md)
 
-### Vista previa Web Desktop (1440px)
+### Vista previa MVP V2 en Vivo (Estética Estadio Nocturno — `PGT-49`)
+
+![MVP V2 Landing Hero](./docs/design/v2-web-landing-hero.png)
+
+### Vista previa Web Desktop (Figma Base 1440px)
 
 | Landing Comercial (`/`) | Portal Público (`/reservar/[slug]`) | Dashboard Agenda (`/(dashboard)/agenda`) |
 | :---: | :---: | :---: |
