@@ -17,6 +17,7 @@
 - **Tablero Scrum de Jira (`PGT`):** https://mauri0027.atlassian.net/jira/software/projects/PGT/boards/2
 - **Backlog de Jira (`PGT`):** https://mauri0027.atlassian.net/jira/software/c/projects/PGT/boards/2/backlog?epics=visible
 - **Repositorio GitHub:** https://github.com/Sherman-cdm/Proyecto-Gestion-Turnos
+- **Diseño UI/UX en Figma (Web & Mobile):** https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG (capturas en `docs/design/`)
 - **Stack Tecnológico:** Next.js (App Router), TypeScript estricto, Tailwind CSS, shadcn/ui, PostgreSQL (Supabase/Neon), Prisma ORM, Zod, Mercado Pago / Stripe, Resend y WhatsApp Cloud API.
 
 ---
