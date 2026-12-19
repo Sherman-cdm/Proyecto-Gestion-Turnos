@@ -1,0 +1,61 @@
+name: CI — Quality, Schema & Build
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-build:
+    name: Format, Prisma, Lint, Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Valores sintéticos exclusivos para validación estática de Prisma/Build en CI (sin secretos reales)
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci_validation?schema=public"
+      DIRECT_URL: "postgresql://ci:ci@localhost:5432/ci_validation?schema=public"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Run ESLint (incluye regla arquitectónica multi-capa)
+        run: npm run lint
+
+      - name: Run TypeScript strict typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests (si existen)
+        run: npm run test --if-present
+
+      - name: Build Next.js production bundle
+        run: npm run build
