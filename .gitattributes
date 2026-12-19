@@ -1,0 +1,2 @@
+# Normalizar finales de línea en LF para consistencia entre Windows y Ubuntu CI
+* text=auto eol=lf
