@@ -4,54 +4,54 @@
 @custom-variant dark (&:is(.dark *));
 
 /* =============================================================================
- * Design Tokens — Proyecto-Gestion-Turnos (Tailwind CSS v4 + shadcn/ui)
- * Ticket de referencia: PGT-13
+ * Design Tokens & Atmospheric Stadium Utilities — Proyecto-Gestion-Turnos
+ * Tickets de referencia: PGT-13, PGT-49
  * ============================================================================= */
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.014 260);
+  --radius: 0.75rem;
+  --background: oklch(0.995 0.002 250);
+  --foreground: oklch(0.145 0.018 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.014 260);
+  --card-foreground: oklch(0.145 0.018 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.014 260);
-  /* Primario deportivo (verde esmeralda cancha, alto contraste AA/AAA) */
-  --primary: oklch(0.508 0.149 152.5);
-  --primary-foreground: oklch(0.985 0.004 152.5);
-  --secondary: oklch(0.962 0.008 250);
+  --popover-foreground: oklch(0.145 0.018 260);
+  /* Primario deportivo esmeralda vibrante */
+  --primary: oklch(0.54 0.16 155);
+  --primary-foreground: oklch(0.985 0.004 155);
+  --secondary: oklch(0.955 0.01 250);
   --secondary-foreground: oklch(0.208 0.024 260);
-  --muted: oklch(0.962 0.008 250);
-  --muted-foreground: oklch(0.515 0.02 255);
-  --accent: oklch(0.945 0.028 155);
-  --accent-foreground: oklch(0.22 0.05 155);
+  --muted: oklch(0.955 0.01 250);
+  --muted-foreground: oklch(0.49 0.022 255);
+  --accent: oklch(0.945 0.032 155);
+  --accent-foreground: oklch(0.22 0.06 155);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.905 0.01 255);
-  --input: oklch(0.905 0.01 255);
-  --ring: oklch(0.508 0.149 152.5);
+  --border: oklch(0.9 0.012 255);
+  --input: oklch(0.9 0.012 255);
+  --ring: oklch(0.54 0.16 155);
 }
 
 .dark {
-  --background: oklch(0.145 0.016 260);
+  --background: oklch(0.125 0.018 260);
   --foreground: oklch(0.98 0.004 250);
-  --card: oklch(0.185 0.018 260);
+  --card: oklch(0.165 0.02 260);
   --card-foreground: oklch(0.98 0.004 250);
-  --popover: oklch(0.185 0.018 260);
+  --popover: oklch(0.165 0.02 260);
   --popover-foreground: oklch(0.98 0.004 250);
-  --primary: oklch(0.648 0.17 152.5);
-  --primary-foreground: oklch(0.14 0.03 155);
-  --secondary: oklch(0.245 0.02 260);
+  --primary: oklch(0.66 0.175 155);
+  --primary-foreground: oklch(0.13 0.03 155);
+  --secondary: oklch(0.22 0.022 260);
   --secondary-foreground: oklch(0.98 0.004 250);
-  --muted: oklch(0.245 0.02 260);
-  --muted-foreground: oklch(0.705 0.02 255);
-  --accent: oklch(0.25 0.04 155);
+  --muted: oklch(0.22 0.022 260);
+  --muted-foreground: oklch(0.71 0.02 255);
+  --accent: oklch(0.24 0.045 155);
   --accent-foreground: oklch(0.96 0.02 155);
   --destructive: oklch(0.65 0.22 25);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.29 0.02 260);
-  --input: oklch(0.29 0.02 260);
-  --ring: oklch(0.648 0.17 152.5);
+  --border: oklch(0.27 0.022 260);
+  --input: oklch(0.27 0.022 260);
+  --ring: oklch(0.66 0.175 155);
 }
 
 @theme inline {
@@ -79,6 +79,8 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display:
+    var(--font-display), var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -89,4 +91,40 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Textura geométrica de líneas de cancha para secciones de alto impacto */
+.bg-stadium-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-stadium-radial {
+  background:
+    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(16, 185, 129, 0.24), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 20%, rgba(6, 182, 212, 0.18), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 50% 95%, rgba(16, 185, 129, 0.14), transparent 65%),
+    linear-gradient(180deg, #030712 0%, #07131e 55%, #061b1b 100%);
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
 }

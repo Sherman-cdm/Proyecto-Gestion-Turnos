@@ -1,19 +1,26 @@
 /**
  * Home Comercial — Landing Page Principal (`src/app/(marketing)/page.tsx`).
- *
- * Responsabilidad (PGT-3):
- *   Presentar la propuesta de valor del SaaS, navegación hacia landings por
- *   disciplina (`/deportes/padel`, `/deportes/futbol`) y tabla comparativa de planes.
- *
- * Regla arquitectónica:
- *   Capa puramente presentacional; componer componentes de `src/components/marketing/`.
+ * Tickets: PGT-3, PGT-21, PGT-22, PGT-49
  */
+
+import {
+  BentoShowcase,
+  FaqAndFinalCta,
+  FeatureComparison,
+  Hero,
+  InteractiveSimulator,
+  PricingCards,
+} from "@/components/marketing";
 
 export default function MarketingHomePage() {
   return (
-    <main>
-      <h1>Proyecto Gestión de Turnos — Home Comercial</h1>
-      <p>Scaffolding inicial (PGT-3). Pendiente de maquetado comercial.</p>
-    </main>
+    <>
+      <Hero />
+      <BentoShowcase />
+      <InteractiveSimulator />
+      <PricingCards />
+      <FeatureComparison />
+      <FaqAndFinalCta />
+    </>
   );
 }

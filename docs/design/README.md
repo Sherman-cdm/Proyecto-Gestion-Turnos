@@ -9,7 +9,15 @@
 
 ---
 
-## 1. Design System & Tokens
+## 1. Estética V2 en Vivo — Hero Landing Comercial (`PGT-49`)
+
+Captura real renderizada de la aplicación Next.js (estadio nocturno, iluminación LED, plano SVG interactivo de Pádel/Fútbol y tarjeta flotante Mercado Pago):
+
+![MVP V2 Landing Hero](./v2-web-landing-hero.png)
+
+---
+
+## 2. Design System & Tokens (Figma Base)
 
 ![Design System TurnosPro](./00-design-system.png)
 
