@@ -4,8 +4,29 @@
 
 [![Jira Scrum Board](https://img.shields.io/badge/Jira%20Board-PGT%20Proyecto%20Gesti%C3%B3n%20de%20Turnos-0052CC?style=for-the-badge&logo=jira&logoColor=white)](https://mauri0027.atlassian.net/jira/software/projects/PGT/boards/2)
 [![Jira Backlog](https://img.shields.io/badge/Jira%20Backlog-PGT--1%20a%20PGT--48-2684FF?style=for-the-badge&logo=jira&logoColor=white)](https://mauri0027.atlassian.net/jira/software/c/projects/PGT/boards/2/backlog?epics=visible)
+[![Figma UI/UX](https://img.shields.io/badge/Figma%20UI%2FUX-Web%20%26%20Mobile-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-AGENTS.md-111827?style=for-the-badge)](./AGENTS.md)
 [![AI Observability](https://img.shields.io/badge/Audit%20Log-AI__OBSERVABILITY__LOG.md-059669?style=for-the-badge)](./AI_OBSERVABILITY_LOG.md)
+
+---
+
+## Diseño UI/UX en Figma (Web Desktop & Celular)
+
+- **Archivo Figma Oficial:** https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG
+- **Páginas organizadas:** [01 · Design System & Components](https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG?node-id=0-1) · [02 · Web Desktop (1440px)](https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG?node-id=2-2) · [03 · Mobile App / Celular (390px)](https://www.figma.com/design/LBQnbAHzu1Hkr1Y2CyUbAG?node-id=2-3)
+- **Galería completa y fichas en el repo:** [`docs/design/README.md`](./docs/design/README.md)
+
+### Vista previa Web Desktop (1440px)
+
+| Landing Comercial (`/`) | Portal Público (`/reservar/[slug]`) | Dashboard Agenda (`/(dashboard)/agenda`) |
+| :---: | :---: | :---: |
+| ![Web Landing](./docs/design/web-01-landing-comercial.png) | ![Web Portal Reservar](./docs/design/web-02-portal-reservar.png) | ![Web Dashboard Agenda](./docs/design/web-03-dashboard-agenda.png) |
+
+### Vista previa Celular / Mobile (390px)
+
+| Landing Mobile | Grilla Horaria (`/reservar/[slug]`) | Resumen y Seña (Hold 10m) | Agenda Móvil Admin |
+| :---: | :---: | :---: | :---: |
+| ![Mobile Landing](./docs/design/mobile-01-landing.png) | ![Mobile Grilla](./docs/design/mobile-02-reservar-grilla.png) | ![Mobile Checkout](./docs/design/mobile-03-reservar-checkout.png) | ![Mobile Agenda](./docs/design/mobile-04-dashboard-agenda.png) |
 
 ---
 
