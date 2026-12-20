@@ -88,6 +88,23 @@ export function InteractiveAgenda() {
     if (!court) return;
 
     const duration = court.sportType === "PADEL" ? 90 : 60;
+    const conflict = resolveSlotOccupation({
+      courtId: court.id,
+      date: AGENDA_DATE,
+      time: modalSlot.time,
+      durationMinutes: duration,
+      bookings,
+    });
+
+    if (conflict.state !== "FREE") {
+      toast.error(
+        conflict.state === "COMBINABLE_BLOCKED"
+          ? `Conflicto (409): horario bloqueado automáticamente por ${conflict.blockedByCourtName}.`
+          : `Conflicto (409): la cancha se solapa con la reserva de ${conflict.booking?.customerName ?? "otro jugador"}.`,
+      );
+      return;
+    }
+
     const pricing = calculateDemoSlotPricing({
       courtId: court.id,
       date: AGENDA_DATE,
@@ -154,7 +171,35 @@ export function InteractiveAgenda() {
           <Button
             type="button"
             size="sm"
-            onClick={() => setModalSlot({ courtId: "court_futbol_8", time: "21:00" })}
+            onClick={() => {
+              const preferred = resolveSlotOccupation({
+                courtId: "court_futbol_8",
+                date: AGENDA_DATE,
+                time: "21:00",
+                durationMinutes: 60,
+                bookings,
+              });
+              if (preferred.state === "FREE") {
+                setModalSlot({ courtId: "court_futbol_8", time: "21:00" });
+                return;
+              }
+              for (const h of AGENDA_HOURS) {
+                for (const c of AGENDA_COURTS) {
+                  const occ = resolveSlotOccupation({
+                    courtId: c.id,
+                    date: AGENDA_DATE,
+                    time: h,
+                    durationMinutes: c.sportType === "PADEL" ? 90 : 60,
+                    bookings,
+                  });
+                  if (occ.state === "FREE") {
+                    setModalSlot({ courtId: c.id, time: h });
+                    return;
+                  }
+                }
+              }
+              toast.info("Todos los horarios de la grilla están ocupados.");
+            }}
             className="bg-emerald-600 font-bold text-white hover:bg-emerald-500"
           >
             <Plus className="size-4" /> Reserva Manual (WhatsApp)
@@ -246,6 +291,7 @@ export function InteractiveAgenda() {
                     courtId: court.id,
                     date: AGENDA_DATE,
                     time: hour,
+                    durationMinutes: 60,
                     bookings,
                   });
 

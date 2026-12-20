@@ -10,7 +10,8 @@
  *   - Tarifa diferenciada diurna/nocturna e iluminación.
  */
 
-import { getLocalHourInTimezone } from "@/lib/timezone";
+import { assertOrganizationId } from "@/lib/db";
+import { DEFAULT_NIGHT_END_HOUR, getLocalHourInTimezone, isNightHour } from "@/lib/timezone";
 import type { CourtId } from "@/types";
 import type {
   CalculatedPricing,
@@ -24,6 +25,19 @@ import type {
 const DEFAULT_FUTBOL_DURATIONS = [60, 120];
 const MIN_REQUIRED_DEPOSIT_PERCENTAGE = 20;
 
+function resolveNightEndHour(rule: SportRuleConfig): number {
+  const configured = rule.rulesConfig?.nightEndHour;
+  if (
+    typeof configured === "number" &&
+    Number.isInteger(configured) &&
+    configured >= 0 &&
+    configured <= 23
+  ) {
+    return configured;
+  }
+  return DEFAULT_NIGHT_END_HOUR;
+}
+
 export class FutbolStrategy implements SportStrategy {
   readonly sportType = "FUTBOL" as const;
 
@@ -35,7 +49,9 @@ export class FutbolStrategy implements SportStrategy {
     const errors: string[] = [];
     const allowedDurations = this.getAllowedSlotDurations(context.rule);
 
-    if (!allowedDurations.includes(context.durationMinutes)) {
+    if (!Number.isInteger(context.durationMinutes) || context.durationMinutes <= 0) {
+      errors.push("La duración del turno debe ser un número entero positivo de minutos.");
+    } else if (!allowedDurations.includes(context.durationMinutes)) {
       errors.push(
         `Duración inválida para Fútbol (${context.durationMinutes} min). Permitidas: ${allowedDurations.join(", ")} min.`,
       );
@@ -45,10 +61,13 @@ export class FutbolStrategy implements SportStrategy {
   }
 
   calculatePricing(context: PricingContext): CalculatedPricing {
-    const hoursFactor = context.durationMinutes / 60;
+    const hoursFactor = Math.max(0, context.durationMinutes) / 60;
     const localHour = getLocalHourInTimezone(context.startTimeUtc, context.clubTimezone);
-    const isNightSlot =
-      context.court.nightStartHour !== null && localHour >= context.court.nightStartHour;
+    const isNightSlot = isNightHour(
+      localHour,
+      context.court.nightStartHour,
+      resolveNightEndHour(context.rule),
+    );
 
     const hourlyRate =
       isNightSlot && context.court.nightRateCents !== null
@@ -58,16 +77,17 @@ export class FutbolStrategy implements SportStrategy {
     const baseAmountCents = Math.round(hourlyRate * hoursFactor);
     const lightingSurchargeCents =
       isNightSlot && context.court.hasLighting
-        ? Math.round(context.rule.lightingSurchargeCents * hoursFactor)
+        ? Math.round(Math.max(0, context.rule.lightingSurchargeCents) * hoursFactor)
         : 0;
 
     const totalAmountCents = baseAmountCents + lightingSurchargeCents;
 
     // En Fútbol la seña es obligatoria por defecto para prevenir cancelaciones de último momento.
-    const effectiveDepositPct = Math.max(
+    const rawDepositPct = Math.max(
       context.rule.depositPercentage,
       context.rule.requiresDeposit ? MIN_REQUIRED_DEPOSIT_PERCENTAGE : 0,
     );
+    const effectiveDepositPct = Math.min(100, Math.max(0, rawDepositPct));
 
     const depositAmountCents = Math.round((totalAmountCents * effectiveDepositPct) / 100);
 
@@ -81,22 +101,41 @@ export class FutbolStrategy implements SportStrategy {
   }
 
   getAffectedCourtIds(court: CourtDescriptor, organizationCourts: CourtDescriptor[]): CourtId[] {
+    const tenantId = assertOrganizationId(court.organizationId);
     const affected = new Set<CourtId>([court.id]);
 
-    // Si es cancha PADRE (ej. Fútbol 8), bloquea todas sus canchas HIJAS (ej. 2x Fútbol 5).
-    for (const childId of court.childCourtIds) {
-      affected.add(childId);
+    // Aislamiento multi-tenant estricto: jamás afectar canchas de otra organización.
+    const foreignCourtIds = new Set<CourtId>();
+    const sameTenantCourts: CourtDescriptor[] = [];
+
+    for (const candidate of organizationCourts) {
+      if (candidate.organizationId === tenantId) {
+        sameTenantCourts.push(candidate);
+      } else {
+        foreignCourtIds.add(candidate.id);
+      }
     }
 
-    // Respaldo por relación inversa dentro del mismo tenant.
-    for (const candidate of organizationCourts) {
-      if (candidate.parentCourtId === court.id) {
+    // Si es cancha PADRE (ej. Fútbol 8), bloquea sus canchas HIJAS del mismo tenant (sin auto-ciclos).
+    for (const childId of court.childCourtIds) {
+      if (childId && childId !== court.id && !foreignCourtIds.has(childId)) {
+        affected.add(childId);
+      }
+    }
+
+    // Respaldo por relación inversa estrictamente dentro del mismo tenant.
+    for (const candidate of sameTenantCourts) {
+      if (candidate.id !== court.id && candidate.parentCourtId === court.id) {
         affected.add(candidate.id);
       }
     }
 
-    // Si es cancha HIJA (ej. Fútbol 5), bloquea la cancha PADRE combinada (ej. Fútbol 8).
-    if (court.parentCourtId) {
+    // Si es cancha HIJA (ej. Fútbol 5), bloquea la cancha PADRE del mismo tenant (sin auto-ciclo).
+    if (
+      court.parentCourtId &&
+      court.parentCourtId !== court.id &&
+      !foreignCourtIds.has(court.parentCourtId)
+    ) {
       affected.add(court.parentCourtId);
     }
 

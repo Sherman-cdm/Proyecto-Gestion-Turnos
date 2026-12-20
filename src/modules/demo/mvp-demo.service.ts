@@ -13,7 +13,7 @@
  *   - Todas las fechas base se construyen en UTC mediante `localDateTimeToUtc()`.
  */
 
-import { DEFAULT_CLUB_TIMEZONE, localDateTimeToUtc } from "@/lib/timezone";
+import { DEFAULT_CLUB_TIMEZONE, isNightHour, localDateTimeToUtc } from "@/lib/timezone";
 import {
   getSportStrategy,
   type CalculatedPricing,
@@ -266,33 +266,58 @@ export function calculateDemoSlotPricing(params: {
 
 /**
  * Determina si una cancha está ocupada directamente o bloqueada por relación padre/hijo
- * en un horario determinado, utilizando la `SportStrategy` real del deporte.
+ * usando solapamiento real de rangos UTC (`[startUtc, endUtc)`) y la `SportStrategy` del deporte.
+ *
+ * Previene dobles reservas solapadas (ej. un turno de 90 min a las 18:00 bloquea las 19:00).
  */
 export function resolveSlotOccupation(params: {
   courtId: CourtId;
   date: string;
   time: string;
+  durationMinutes?: number;
   bookings: DemoBooking[];
+  organizationId?: string;
 }): {
   state: "FREE" | "BOOKED" | "COMBINABLE_BLOCKED";
   booking?: DemoBooking;
   blockedByCourtName?: string;
 } {
   const activeStatuses = new Set<BookingStatus>(["PENDING_PAYMENT", "DEPOSIT_PAID", "CONFIRMED"]);
+  const targetOrganizationId = params.organizationId ?? DEMO_CLUB.organizationId;
+  const targetCourt = DEMO_CLUB.courts.find((c) => c.id === params.courtId);
+  const slotDurationMin = params.durationMinutes ?? (targetCourt?.sportType === "PADEL" ? 90 : 60);
 
-  const sameTimeBookings = params.bookings.filter(
-    (b) => b.date === params.date && b.time === params.time && activeStatuses.has(b.status),
-  );
+  const slotStartMs = localDateTimeToUtc({
+    date: params.date,
+    time: params.time,
+    timezone: DEMO_CLUB.timezone,
+  }).getTime();
+  const slotEndMs = slotStartMs + Math.max(1, slotDurationMin) * 60_000;
+
+  const overlappingBookings = params.bookings.filter((b) => {
+    if (b.organizationId !== targetOrganizationId || !activeStatuses.has(b.status)) {
+      return false;
+    }
+    const bookingStartMs = localDateTimeToUtc({
+      date: b.date,
+      time: b.time,
+      timezone: DEMO_CLUB.timezone,
+    }).getTime();
+    const bookingEndMs = bookingStartMs + Math.max(1, b.durationMinutes) * 60_000;
+    return slotStartMs < bookingEndMs && slotEndMs > bookingStartMs;
+  });
 
   // 1. Ocupación directa sobre esta cancha
-  const direct = sameTimeBookings.find((b) => b.courtId === params.courtId);
+  const direct = overlappingBookings.find((b) => b.courtId === params.courtId);
   if (direct) {
     return { state: "BOOKED", booking: direct };
   }
 
   // 2. Bloqueo cruzado por canchas combinables padre/hijo (FutbolStrategy.getAffectedCourtIds)
-  for (const b of sameTimeBookings) {
-    const bookedCourt = DEMO_CLUB.courts.find((c) => c.id === b.courtId);
+  for (const b of overlappingBookings) {
+    const bookedCourt = DEMO_CLUB.courts.find(
+      (c) => c.id === b.courtId && c.organizationId === targetOrganizationId,
+    );
     if (!bookedCourt) continue;
     const strategy = getSportStrategy(bookedCourt.sportType);
     const affectedIds = strategy.getAffectedCourtIds(bookedCourt, DEMO_CLUB.courts);
@@ -306,6 +331,17 @@ export function resolveSlotOccupation(params: {
   }
 
   return { state: "FREE" };
+}
+
+/**
+ * Indica si un horario local (`HH:mm`) cae en tarifa nocturna para la cancha demo indicada.
+ */
+export function isCourtNightTime(courtId: CourtId, localTime: string): boolean {
+  const court = DEMO_CLUB.courts.find((c) => c.id === courtId);
+  if (!court) return false;
+  const hour = Number(localTime.split(":")[0]);
+  if (!Number.isFinite(hour)) return false;
+  return isNightHour(hour, court.nightStartHour);
 }
 
 export function formatClubTitleFromSlug(slug: string): string {

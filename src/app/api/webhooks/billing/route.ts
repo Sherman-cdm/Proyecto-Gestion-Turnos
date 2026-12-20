@@ -11,13 +11,39 @@
  *   Prohibido ejecutar consultas a Prisma o lógica de negocio directamente aquí.
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST() {
+const MAX_WEBHOOK_BYTES = 256 * 1024; // 256 KiB límite defensivo contra payloads sobredimensionados
+
+export async function POST(request: NextRequest) {
+  const mpSignature = request.headers.get("x-signature");
+  const stripeSignature = request.headers.get("stripe-signature");
+
+  if (!mpSignature && !stripeSignature) {
+    return NextResponse.json(
+      {
+        error: "missing_webhook_signature",
+        message: "Se requiere cabecera criptográfica válida (x-signature o stripe-signature).",
+      },
+      { status: 401 },
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_WEBHOOK_BYTES) {
+    return NextResponse.json(
+      {
+        error: "payload_too_large",
+        message: "El payload del webhook supera el límite permitido.",
+      },
+      { status: 413 },
+    );
+  }
+
   return NextResponse.json(
     {
       status: "not_implemented",
-      message: "Webhook de pagos pendiente de implementación en PGT-4 / PGT-9.",
+      message: "Webhook de pagos pendiente de implementación completa en PGT-4 / PGT-26 / PGT-27.",
     },
     { status: 501 },
   );
