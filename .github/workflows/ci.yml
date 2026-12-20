@@ -48,6 +48,9 @@ jobs:
       - name: Validate Prisma schema
         run: npx prisma validate
 
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
       - name: Run ESLint (incluye regla arquitectónica multi-capa)
         run: npm run lint
 
