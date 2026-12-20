@@ -131,7 +131,7 @@ export const localTimeSchema = z
   .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Formato de hora inválido. Usá HH:mm (00:00 a 23:59).");
 
 export const moneyCentsSchema = z
-  .number({ invalid_type_error: "El monto debe ser numérico (en centavos enteros)." })
+  .number({ error: "El monto debe ser numérico (en centavos enteros)." })
   .int("El monto debe expresarse en centavos enteros sin decimales.")
   .min(0, "El monto no puede ser negativo.");
 

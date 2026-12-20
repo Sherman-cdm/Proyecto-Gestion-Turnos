@@ -9,6 +9,7 @@ import {
   getLocalDatePartsInTimezone,
   getLocalHourInTimezone,
   getUtcDayBoundsForLocalDate,
+  isNightHour,
   isValidIanaTimezone,
   localDateTimeToUtc,
 } from "@/lib/timezone";
@@ -115,6 +116,17 @@ describe("timezone utilities (UTC <-> zona horaria del club)", () => {
     const base = new Date("2026-12-19T20:00:00.000Z");
     expect(computeHoldExpirationUtc(base).toISOString()).toBe("2026-12-19T20:10:00.000Z");
     expect(computeHoldExpirationUtc(base, 15).toISOString()).toBe("2026-12-19T20:15:00.000Z");
+  });
+
+  it("evalúa franja nocturna incluyendo madrugada tras medianoche (19:00..05:59)", () => {
+    expect(isNightHour(18, 19)).toBe(false);
+    expect(isNightHour(19, 19)).toBe(true);
+    expect(isNightHour(23, 19)).toBe(true);
+    expect(isNightHour(0, 19)).toBe(true);
+    expect(isNightHour(2, 19)).toBe(true);
+    expect(isNightHour(5, 19)).toBe(true);
+    expect(isNightHour(6, 19)).toBe(false);
+    expect(isNightHour(20, null)).toBe(false);
   });
 
   it("lanza errores claros ante fechas inexistentes o zonas horarias inválidas", () => {

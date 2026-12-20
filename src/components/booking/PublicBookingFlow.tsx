@@ -23,6 +23,7 @@ import {
   DEMO_CLUB,
   INITIAL_DEMO_BOOKINGS,
   calculateDemoSlotPricing,
+  isCourtNightTime,
   resolveSlotOccupation,
   type DemoBooking,
 } from "@/modules/demo/mvp-demo.service";
@@ -111,6 +112,7 @@ export function PublicBookingFlow({ clubSlug, clubName }: PublicBookingFlowProps
     courtId: activeCourt.id,
     date: selectedDate,
     time: selectedTime,
+    durationMinutes,
     bookings,
   });
 
@@ -394,6 +396,7 @@ export function PublicBookingFlow({ clubSlug, clubName }: PublicBookingFlowProps
                       courtId: activeCourt.id,
                       date: selectedDate,
                       time: hour,
+                      durationMinutes,
                       bookings,
                     });
                     const slotPrice = calculateDemoSlotPricing({
@@ -402,8 +405,7 @@ export function PublicBookingFlow({ clubSlug, clubName }: PublicBookingFlowProps
                       time: hour,
                       durationMinutes,
                     });
-                    const isNight =
-                      Number(hour.split(":")[0]) >= (activeCourt.nightStartHour ?? 19);
+                    const isNight = isCourtNightTime(activeCourt.id, hour);
                     const isSelected = selectedTime === hour && occ.state === "FREE";
 
                     return (

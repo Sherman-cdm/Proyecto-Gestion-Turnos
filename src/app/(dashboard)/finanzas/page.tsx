@@ -3,6 +3,7 @@
 import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
+import { buildCsvDocument } from "@/lib/csv";
 import { formatArsFromCents } from "@/modules/billing/plans.catalog";
 import { DEMO_CLUB, INITIAL_DEMO_BOOKINGS } from "@/modules/demo/mvp-demo.service";
 
@@ -15,19 +16,27 @@ export default function DashboardFinanzasPage() {
   const pendingAtClub = totalBilled - totalDeposits;
 
   function exportCsv() {
-    const header = "ID,Fecha,Hora,Cliente,Estado,TotalARS,SenaARS,Origen";
-    const rows = INITIAL_DEMO_BOOKINGS.map(
-      (b) =>
-        `${b.id},${b.date},${b.time},"${b.customerName}",${b.status},${b.totalAmountCents / 100},${b.depositAmountCents / 100},${b.source}`,
+    const csvContent = buildCsvDocument(
+      ["ID", "Fecha", "Hora", "Cliente", "Estado", "TotalARS", "SenaARS", "Origen"],
+      INITIAL_DEMO_BOOKINGS.map((b) => [
+        b.id,
+        b.date,
+        b.time,
+        b.customerName,
+        b.status,
+        b.totalAmountCents / 100,
+        b.depositAmountCents / 100,
+        b.source,
+      ]),
     );
-    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = `caja-${DEMO_CLUB.slug}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Reporte CSV descargado.");
+    toast.success("Reporte CSV seguro descargado.");
   }
 
   return (

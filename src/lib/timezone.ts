@@ -12,6 +12,7 @@
 
 export const DEFAULT_CLUB_TIMEZONE = "America/Argentina/Buenos_Aires";
 export const DEFAULT_LOCALE = "es-AR";
+export const DEFAULT_NIGHT_END_HOUR = 6;
 
 export interface LocalDateParts {
   year: number;
@@ -231,6 +232,32 @@ export function formatLocalDateTime(
     minute: "2-digit",
     hourCycle: "h23",
   }).format(utcDate);
+}
+
+/**
+ * Determina si una hora local (0..23) pertenece a la franja nocturna del club.
+ * Contempla correctamente turnos que cruzan la medianoche (ej. 19:00 a 05:59).
+ */
+export function isNightHour(
+  localHour: number,
+  nightStartHour: number | null,
+  nightEndHour: number = DEFAULT_NIGHT_END_HOUR,
+): boolean {
+  if (nightStartHour === null) {
+    return false;
+  }
+  const normalizedHour = ((Math.trunc(localHour) % 24) + 24) % 24;
+  const normalizedStart = ((Math.trunc(nightStartHour) % 24) + 24) % 24;
+  const normalizedEnd = ((Math.trunc(nightEndHour) % 24) + 24) % 24;
+
+  if (normalizedStart === normalizedEnd) {
+    return true;
+  }
+  if (normalizedStart > normalizedEnd) {
+    // Franja estándar nocturna que cruza medianoche (ej. 19..23 y 00..05).
+    return normalizedHour >= normalizedStart || normalizedHour < normalizedEnd;
+  }
+  return normalizedHour >= normalizedStart && normalizedHour < normalizedEnd;
 }
 
 /**
