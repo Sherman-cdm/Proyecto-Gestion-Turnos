@@ -221,7 +221,7 @@ Antes de escribir código, abrir una rama o crear un Pull Request, **todo desarr
 
 ---
 
-## Primeros Pasos Locales
+## Primeros Pasos Locales y PostgreSQL (`PGT-15` / `PGT-16`)
 
 ```bash
 # 1. Clonar repositorio y posicionarse en la rama de integración
@@ -235,4 +235,21 @@ cp .env.example .env.local
 # 3. Instalar dependencias y generar cliente de Prisma
 npm install
 npm run db:generate
+
+# 4. Conectar PostgreSQL (elegir una opción):
+#   - Opción Cloud (Neon o Supabase): pegar DATABASE_URL y DIRECT_URL en .env.local
+#   - Opción Docker Local:
+docker compose up -d
+
+# 5. Aplicar migración inicial (crea tablas + índice UNIQUE parcial anti-doble reserva + CHECKs)
+npm run db:migrate:deploy
+
+# 6. (Opcional recomendado) Activar exclusión de solapamientos parciales con btree_gist
+npm run db:apply-gist
+
+# 7. Cargar datos semilla multi-tenant idempotentes (club-padel-norte + complejo-padel-sur)
+npm run db:seed
+
+# 8. Levantar la app en desarrollo
+npm run dev
 ```

@@ -6,14 +6,12 @@
 //   por `organizationId`, persistencia de timestamps en UTC y prevención de
 //   doble reserva a nivel de motor de base de datos.
 //
-// Tickets relacionados: PGT-1, PGT-4, PGT-5, PGT-6, PGT-7, PGT-8
+// Tickets relacionados: PGT-1, PGT-4, PGT-5, PGT-6, PGT-7, PGT-8, PGT-15, PGT-16
 //
-// NOTA CRÍTICA ANTI-DOBLE RESERVA (PGT-7):
-//   En la primera migración SQL sobre PostgreSQL se debe crear un índice único
-//   parcial para bloquear reservas simultáneas sobre slots activos sin impedir
-//   re-reservar turnos EXPIRED o CANCELED:
+// RESTRICCIÓN CRÍTICA ANTI-DOBLE RESERVA (PGT-7 / PGT-16):
+//   Incluida en la migración SQL inicial (`prisma/migrations/*/migration.sql`):
 //
-//   CREATE UNIQUE INDEX booking_active_slot_unique_idx
+//   CREATE UNIQUE INDEX "booking_active_slot_unique_idx"
 //     ON "Booking" ("courtId", "startTimeUtc")
 //     WHERE "status" IN ('PENDING_PAYMENT', 'DEPOSIT_PAID', 'CONFIRMED');
 // =============================================================================
@@ -58,6 +56,13 @@ enum BookingStatus {
   NO_SHOW
 }
 
+enum BookingSource {
+  ONLINE_MP
+  ONLINE_STRIPE
+  MANUAL_WA
+  MANUAL_COUNTER
+}
+
 enum PaymentProvider {
   MERCADOPAGO
   STRIPE
@@ -67,7 +72,9 @@ enum PaymentProvider {
 model Organization {
   id            String        @id @default(cuid())
   name          String
-  slug          String        @unique // Usado en la URL pública: /reservar/[slug]
+  slug          String        @unique // URL pública: /reservar/[slug] (ya crea índice único)
+  address       String?
+  contactPhone  String?
   timezone      String        @default("America/Argentina/Buenos_Aires")
   enabledSports SportType[]
   isActive      Boolean       @default(true)
@@ -78,35 +85,33 @@ model Organization {
   sportRules    SportRule[]
   bookings      Booking[]
   subscription  Subscription?
-
-  @@index([slug])
 }
 
 /// Cancha física o lógica perteneciente a una Organization.
 /// Soporta canchas padre/hijo combinables (ej. Fútbol 8 compuesto por 2x Fútbol 5).
 model Court {
-  id               String       @id @default(cuid())
-  organizationId   String
-  name             String
-  sportType        SportType
-  surface          String?      // Ej.: "Blindex / Césped Sintético", "Cemento", "Sintético FIFA"
-  isIndoor         Boolean      @default(false)
-  hasLighting      Boolean      @default(true)
-  hourlyRateCents  Int          // Monto en centavos para evitar errores de punto flotante
-  nightRateCents   Int?         // Tarifa nocturna opcional (PGT-6)
-  nightStartHour   Int?         // Hora local (0-23) en que aplica tarifa nocturna
-  isActive         Boolean      @default(true)
+  id              String       @id @default(cuid())
+  organizationId  String
+  name            String
+  sportType       SportType
+  surface         String?      // Ej.: "Blindex / Césped Sintético", "Sintético FIFA"
+  isIndoor        Boolean      @default(false)
+  hasLighting     Boolean      @default(true)
+  hourlyRateCents Int          // Monto en centavos enteros
+  nightRateCents  Int?         // Tarifa nocturna opcional (PGT-6)
+  nightStartHour  Int?         // Hora local (0-23) de inicio nocturno
+  isActive        Boolean      @default(true)
 
   // Relación recursiva para canchas combinables (PGT-5: futbol.rules.ts)
-  parentCourtId    String?
-  parentCourt      Court?       @relation("CombinableCourts", fields: [parentCourtId], references: [id])
-  childCourts      Court[]      @relation("CombinableCourts")
+  parentCourtId   String?
+  parentCourt     Court?       @relation("CombinableCourts", fields: [parentCourtId], references: [id], onDelete: SetNull)
+  childCourts     Court[]      @relation("CombinableCourts")
 
-  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  bookings         Booking[]
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  bookings        Booking[]
 
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   @@index([organizationId])
   @@index([organizationId, sportType])
@@ -118,7 +123,7 @@ model SportRule {
   id                     String       @id @default(cuid())
   organizationId         String
   sportType              SportType
-  slotDurationsMin       Int[]        // Ej.: Pádel [60, 90], Fútbol [60]
+  slotDurationsMin       Int[]        // Ej.: Pádel [60, 90], Fútbol [60, 120]
   lightingSurchargeCents Int          @default(0)
   requiresDeposit        Boolean      @default(true)
   depositPercentage      Int          @default(30) // 0..100
@@ -146,7 +151,9 @@ model Booking {
   startTimeUtc       DateTime      // Inicio del turno en UTC
   endTimeUtc         DateTime      // Fin del turno en UTC
   status             BookingStatus @default(PENDING_PAYMENT)
+  source             BookingSource @default(ONLINE_MP)
   expiresAt          DateTime?     // Ventana de bloqueo temporal (+10 min) en UTC
+  reminderSentAtUtc  DateTime?     // Idempotencia de recordatorio WhatsApp (PGT-46)
   totalAmountCents   Int           // Recalculado siempre en el servidor
   depositAmountCents Int           @default(0)
   customerName       String
@@ -162,6 +169,7 @@ model Booking {
   updatedAt          DateTime      @updatedAt
 
   @@index([organizationId, startTimeUtc])
+  @@index([organizationId, status])
   @@index([courtId, startTimeUtc, status])
   @@index([status, expiresAt])
 }
