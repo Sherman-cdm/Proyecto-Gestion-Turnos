@@ -15,6 +15,7 @@
 import { Prisma, type BookingStatus } from "@prisma/client";
 import {
   assertOrganizationId,
+  getTenantDb,
   isDatabaseConfigured,
   isPrismaConcurrencyConflict,
   prisma,
@@ -345,4 +346,51 @@ export async function createPendingBooking(
     }
     throw error;
   }
+}
+
+/**
+ * Crea una reserva pública `PENDING_PAYMENT` resolviendo la organización desde su `slug`.
+ */
+export async function createPublicBookingBySlug(
+  slug: string,
+  input: Omit<CreatePendingBookingInput, "organizationId">,
+): Promise<PendingBookingResult> {
+  if (!isDatabaseConfigured()) {
+    throw new DatabaseUnavailableError();
+  }
+
+  const org = await prisma.organization.findFirst({
+    where: { slug, isActive: true },
+    select: { id: true },
+  });
+
+  if (!org) {
+    throw new BookingNotFoundError("Complejo deportivo no encontrado.");
+  }
+
+  return createPendingBooking({
+    ...input,
+    organizationId: org.id,
+  });
+}
+
+/**
+ * Actualiza el estado de una reserva validando estrictamente que pertenezca al tenant autenticado.
+ */
+export async function updateTenantBookingStatus(
+  organizationId: OrganizationId,
+  bookingId: BookingId,
+  nextStatus: Extract<BookingStatus, "CONFIRMED" | "DEPOSIT_PAID" | "CANCELED" | "NO_SHOW">,
+): Promise<{ bookingId: BookingId; status: BookingStatus }> {
+  if (!isDatabaseConfigured()) {
+    throw new DatabaseUnavailableError();
+  }
+
+  const tenantDb = getTenantDb(organizationId);
+  const updated = await tenantDb.updateBookingStatus(bookingId, nextStatus);
+  if (updated.count === 0) {
+    throw new BookingNotFoundError("Reserva no encontrada en este complejo.");
+  }
+
+  return { bookingId, status: nextStatus };
 }
