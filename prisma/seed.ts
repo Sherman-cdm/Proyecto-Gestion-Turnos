@@ -11,8 +11,10 @@
 
 import { PrismaClient } from "@prisma/client";
 import { localDateTimeToUtc } from "../src/lib/timezone";
+import { hashPassword } from "../src/modules/auth/password";
 
 const prisma = new PrismaClient();
+const DEFAULT_SEED_ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "TurnosPro2026!";
 
 async function seedTenantNorte() {
   const orgId = "org_club_padel_norte";
@@ -359,11 +361,70 @@ async function seedTenantSur() {
   });
 }
 
+async function seedAdminUsers() {
+  const passwordHash = hashPassword(DEFAULT_SEED_ADMIN_PASSWORD);
+
+  const adminNorte = await prisma.user.upsert({
+    where: { email: "admin@clubpadelnorte.com" },
+    update: { name: "Admin Club Norte", isActive: true },
+    create: {
+      id: "user_seed_admin_norte",
+      email: "admin@clubpadelnorte.com",
+      name: "Admin Club Norte",
+      passwordHash,
+      isActive: true,
+    },
+  });
+
+  await prisma.membership.upsert({
+    where: {
+      userId_organizationId: {
+        userId: adminNorte.id,
+        organizationId: "org_club_padel_norte",
+      },
+    },
+    update: { role: "OWNER" },
+    create: {
+      userId: adminNorte.id,
+      organizationId: "org_club_padel_norte",
+      role: "OWNER",
+    },
+  });
+
+  const adminSur = await prisma.user.upsert({
+    where: { email: "admin@complejopadelsur.com" },
+    update: { name: "Admin Complejo Sur", isActive: true },
+    create: {
+      id: "user_seed_admin_sur",
+      email: "admin@complejopadelsur.com",
+      name: "Admin Complejo Sur",
+      passwordHash,
+      isActive: true,
+    },
+  });
+
+  await prisma.membership.upsert({
+    where: {
+      userId_organizationId: {
+        userId: adminSur.id,
+        organizationId: "org_complejo_padel_sur",
+      },
+    },
+    update: { role: "OWNER" },
+    create: {
+      userId: adminSur.id,
+      organizationId: "org_complejo_padel_sur",
+      role: "OWNER",
+    },
+  });
+}
+
 async function main() {
   await seedTenantNorte();
   await seedTenantSur();
+  await seedAdminUsers();
   console.info(
-    "[SEED OK] 2 complejos multi-tenant cargados: club-padel-norte (5 canchas, F8↔2×F5) y complejo-padel-sur (1 cancha).",
+    "[SEED OK] 2 complejos multi-tenant y 2 cuentas OWNER cargados: club-padel-norte (admin@clubpadelnorte.com) y complejo-padel-sur (admin@complejopadelsur.com).",
   );
 }
 

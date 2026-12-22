@@ -68,6 +68,39 @@ enum PaymentProvider {
   STRIPE
 }
 
+enum MembershipRole {
+  OWNER
+  STAFF
+}
+
+/// Usuario administrador o staff con acceso al panel privado `(dashboard)` (PGT-17).
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  passwordHash String       // scrypt salted hash (`scrypt$<saltHex>$<hashHex>`)
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  memberships  Membership[]
+}
+
+/// Membresía multi-tenant que vincula un `User` con una `Organization` y su rol (PGT-17 / PGT-18).
+model Membership {
+  id             String         @id @default(cuid())
+  userId         String
+  organizationId String
+  role           MembershipRole @default(OWNER)
+  createdAt      DateTime       @default(now())
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+}
+
 /// Tenant principal: cada complejo deportivo contratante del SaaS.
 model Organization {
   id            String        @id @default(cuid())
@@ -81,6 +114,7 @@ model Organization {
   createdAt     DateTime      @default(now()) // Siempre UTC
   updatedAt     DateTime      @updatedAt
 
+  memberships   Membership[]
   courts        Court[]
   sportRules    SportRule[]
   bookings      Booking[]

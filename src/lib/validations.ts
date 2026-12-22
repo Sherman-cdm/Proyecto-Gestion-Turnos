@@ -274,8 +274,63 @@ export const sportRuleUpdateSchema = z
     },
   );
 
+export const loginSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().email("Ingresá un correo electrónico válido."),
+    password: z
+      .string()
+      .min(8, "La contraseña debe tener al menos 8 caracteres.")
+      .max(128, "La contraseña no puede superar 128 caracteres."),
+  })
+  .strict();
+
+export const registerClubSchema = z
+  .object({
+    ownerName: z
+      .string()
+      .trim()
+      .min(2, "Ingresá tu nombre completo.")
+      .max(100, "El nombre no puede superar 100 caracteres."),
+    ownerEmail: z.string().trim().toLowerCase().email("Ingresá un correo electrónico válido."),
+    password: z
+      .string()
+      .min(8, "La contraseña debe tener al menos 8 caracteres.")
+      .max(128, "La contraseña no puede superar 128 caracteres.")
+      .regex(
+        /^(?=.*[A-Za-z])(?=.*\d).+$/,
+        "La contraseña debe incluir al menos una letra y un número.",
+      ),
+    clubName: z
+      .string()
+      .trim()
+      .min(2, "El nombre del complejo debe tener al menos 2 caracteres.")
+      .max(100, "El nombre del complejo no puede superar 100 caracteres."),
+    desiredSlug: slugSchema,
+    planTier: planTierSchema.default("MULTI_SPORT"),
+    selectedSports: z
+      .array(sportTypeSchema)
+      .min(1, "Seleccioná al menos una disciplina deportiva.")
+      .refine((arr) => new Set(arr).size === arr.length, {
+        message: "No se pueden repetir disciplinas en el mismo plan.",
+      }),
+  })
+  .strict()
+  .refine((data) => data.planTier !== "SINGLE_SPORT" || data.selectedSports.length === 1, {
+    message: "El plan de disciplina única permite seleccionar exactamente 1 deporte.",
+    path: ["selectedSports"],
+  });
+
+export const bookingStatusUpdateSchema = z
+  .object({
+    status: z.enum(["CONFIRMED", "DEPOSIT_PAID", "CANCELED", "NO_SHOW"]),
+  })
+  .strict();
+
 export type CourtCreateInput = z.infer<typeof courtCreateSchema>;
 export type CourtUpdateInput = z.infer<typeof courtUpdateSchema>;
 export type BookingCreateInput = z.infer<typeof bookingCreateSchema>;
+export type BookingStatusUpdateInput = z.infer<typeof bookingStatusUpdateSchema>;
 export type SaasCheckoutInput = z.infer<typeof saasCheckoutSchema>;
 export type SportRuleUpdateInput = z.infer<typeof sportRuleUpdateSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type RegisterClubInput = z.infer<typeof registerClubSchema>;
